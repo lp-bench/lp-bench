@@ -1,10 +1,14 @@
+import Mathlib.Order.Lattice.Nat
 import Mathlib.Combinatorics.HalesJewett
+import Mathlib.Order.Filter.Cofinite
+import Mathlib.Order.Filter.Ultrafilter.Defs
+import Mathlib.Order.Filter.Ultrafilter.Basic
 import Mathlib.Tactic
 
 open Set Finset Filter Ultrafilter
 
-set_option linter.style.whitespace false
-set_option linter.style.cdot false
+-- set_option linter.style.whitespace false
+-- set_option linter.style.cdot false
 
 /-
 Given a number `r` of colors, `coloring` is a function
@@ -199,7 +203,7 @@ noncomputable def vdW (r m : ℕ) (_ : r > 0) (hm : m > 0) : ℕ :=
         has_mono_AP hm c N
         }
 
-example { a : ℕ } { A : Set ℕ} {ha: A.Nonempty}: sInf A = a -> a ∈ A :=
+example {a : ℕ} {A : Set ℕ} {ha : A.Nonempty} : sInf A = a -> a ∈ A :=
   fun a_1 ↦ mem_of_eq_of_mem (id (Eq.symm a_1)) (Nat.sInf_mem ha)
 
 theorem van_der_Waerden_finite_dom_pos {m : ℕ} (r : ℕ) (hr : r > 0) (hm : m > 0) :
@@ -236,18 +240,18 @@ noncomputable def vdW_mixed (k l : ℕ) (hk : k > 0) (hl : l > 0) : ℕ :=
         has_mono_AP_of_color hl c N 1
         }
 
-/-
-v(k, ℓ) ≤ W2(max{k, ℓ})
--/
-lemma vdW_mixed_finite (k l : ℕ) (hk : k > 0) (hl : l > 0) (hm : max k l > 0) :
-  vdW_mixed k l hk hl ≤ (vdW 2 (max k l)) Nat.zero_lt_two (lt_sup_of_lt_left hk)  := by
+
+/-- `vdW 2 (max k l)` lies in the set whose minimum defines `vdW_mixed k l`. -/
+lemma vdW_mem_mixed_set (k l : ℕ) (hk : k > 0) (hl : l > 0) (hm : max k l > 0) :
+    vdW 2 (max k l) Nat.zero_lt_two (lt_sup_of_lt_left hk) ∈
+      { N : ℕ | N > 0 ∧ ∀ c : coloring 2,
+        has_mono_AP_of_color hk c N 0 ∨ has_mono_AP_of_color hl c N 1 } := by
   let V := vdW 2 (max k l) Nat.zero_lt_two (lt_sup_of_lt_left hk)
   have hV : ∀ c : coloring 2, has_mono_AP hm c V := by
     obtain ⟨N, hN0, hN⟩ := van_der_Waerden_finite_dom_pos 2 Nat.zero_lt_two hm
     have hne : {N : ℕ | N > 0 ∧ ∀ c : coloring 2, has_mono_AP hm c N}.Nonempty :=
       ⟨N, hN0, hN⟩
     exact (Nat.sInf_mem hne).2
-  apply Nat.sInf_le
   simp only [gt_iff_lt, mem_ofPred_eq]
   refine ⟨vdW_pos 2 (max k l) Nat.zero_lt_two (lt_sup_of_lt_left hk), fun c => ?_⟩
   obtain ⟨t, a₀, d, hd, ⟨htr, hmono⟩, hlt⟩ := hV c
@@ -260,19 +264,30 @@ lemma vdW_mixed_finite (k l : ℕ) (hk : k > 0) (hl : l > 0) (hm : max k l > 0) 
       exact ⟨⟨j, Finset.mem_range.mpr (by omega)⟩, rfl⟩
     · have : (p - 1) * d ≤ (max k l - 1) * d := Nat.mul_le_mul_right d (by omega)
       omega
-  by_cases h : t = 0
-  · subst h
-    apply Or.inl
-    exact (shorten k hk (le_max_left k l))
-  · have ht : t=1 := by omega
-    subst ht
-    apply Or.inr
-    exact (shorten l hl (le_max_right k l))
+  interval_cases t
+  · exact Or.inl (shorten k hk (le_max_left k l))
+  · exact Or.inr (shorten l hl (le_max_right k l))
 
 /-
-Concavity of van der Waerden Numbers Conjecture
+`0 < v(k, ℓ) ≤ W₂(max{k, ℓ})`
+The mixed van der Waerden number is bounded above and below.
 -/
-theorem Pxxx (k l : ℕ ) (hk : k > 0)
-(hn : k ≥ l) (hm : l ≥ 2):
- vdW_mixed k l hk (by omega) ≥ vdW_mixed (k + 1) (l - 1) (by omega) (by omega) := by
+theorem vdW_bounds (k l : ℕ) (hk : k > 0) (hl : l > 0) :
+    0 < vdW_mixed k l hk hl ∧
+      vdW_mixed k l hk hl ≤ vdW 2 (max k l) Nat.zero_lt_two (lt_sup_of_lt_left hk) := by
+  have hW := vdW_mem_mixed_set k l hk hl (lt_sup_of_lt_left hk)
+  constructor
+  · change 1 ≤ vdW_mixed k l hk hl
+    apply le_csInf
+    · exact ⟨_, hW⟩
+    · intro N hN
+      exact hN.1
+  · exact Nat.sInf_le hW
+
+/-
+Concavity conjecture for mixed van der Waerden numbers:
+`v(k, ℓ) ≥ v(k + 1, ℓ - 1)` for each `k ≥ ℓ ≥ 2`.
+-/
+theorem P115 (k l : ℕ) (hn : k ≥ l) (hm : l ≥ 2) :
+    vdW_mixed k l (by omega) (by omega) ≥ vdW_mixed (k + 1) (l - 1) (by omega) (by omega) := by
   sorry

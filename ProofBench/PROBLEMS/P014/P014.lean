@@ -12,6 +12,8 @@ variable {V : Type*} [Fintype V] (G : SimpleGraph V) {n : ℕ}
 /-- A proper edge-colouring of `G` with colours in `α`: a proper colouring of its line graph. -/
 def EdgeColoring (α : Type*) := (lineGraph G).Coloring α
 
+#check Q
+
 /-- The walk `p` is rainbow under `c`: distinct edges of `p` get distinct colours. -/
 def IsRainbow {α : Type*} [DecidableEq α] (c : EdgeColoring G α)
     {u v : V} (p : G.Walk u v) : Prop :=
