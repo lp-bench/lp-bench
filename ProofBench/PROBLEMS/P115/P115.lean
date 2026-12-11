@@ -1,14 +1,8 @@
-import Mathlib.Order.Lattice.Nat
 import Mathlib.Combinatorics.HalesJewett
-import Mathlib.Order.Filter.Cofinite
 import Mathlib.Order.Filter.Ultrafilter.Defs
-import Mathlib.Order.Filter.Ultrafilter.Basic
 import Mathlib.Tactic
 
 open Set Finset Filter Ultrafilter
-
--- set_option linter.style.whitespace false
--- set_option linter.style.cdot false
 
 /-
 Given a number `r` of colors, `coloring` is a function
@@ -243,17 +237,17 @@ noncomputable def vdW_mixed (k l : ℕ) (hk : k > 0) (hl : l > 0) : ℕ :=
 
 /-- `vdW 2 (max k l)` lies in the set whose minimum defines `vdW_mixed k l`. -/
 lemma vdW_mem_mixed_set (k l : ℕ) (hk : k > 0) (hl : l > 0) (hm : max k l > 0) :
-    vdW 2 (max k l) Nat.zero_lt_two (lt_sup_of_lt_left hk) ∈
+    vdW 2 (max k l) zero_lt_two (lt_sup_of_lt_left hk) ∈
       { N : ℕ | N > 0 ∧ ∀ c : coloring 2,
         has_mono_AP_of_color hk c N 0 ∨ has_mono_AP_of_color hl c N 1 } := by
-  let V := vdW 2 (max k l) Nat.zero_lt_two (lt_sup_of_lt_left hk)
+  let V := vdW 2 (max k l) zero_lt_two (lt_sup_of_lt_left hk)
   have hV : ∀ c : coloring 2, has_mono_AP hm c V := by
-    obtain ⟨N, hN0, hN⟩ := van_der_Waerden_finite_dom_pos 2 Nat.zero_lt_two hm
+    obtain ⟨N, hN0, hN⟩ := van_der_Waerden_finite_dom_pos 2 zero_lt_two hm
     have hne : {N : ℕ | N > 0 ∧ ∀ c : coloring 2, has_mono_AP hm c N}.Nonempty :=
       ⟨N, hN0, hN⟩
     exact (Nat.sInf_mem hne).2
   simp only [gt_iff_lt, mem_ofPred_eq]
-  refine ⟨vdW_pos 2 (max k l) Nat.zero_lt_two (lt_sup_of_lt_left hk), fun c => ?_⟩
+  refine ⟨vdW_pos 2 (max k l) zero_lt_two (lt_sup_of_lt_left hk), fun c => ?_⟩
   obtain ⟨t, a₀, d, hd, ⟨htr, hmono⟩, hlt⟩ := hV c
   have shorten : ∀ (p : ℕ) (hp : p > 0), p ≤ max k l → has_mono_AP_of_color hp c V t := by
     intro p hp hpk
@@ -274,7 +268,7 @@ The mixed van der Waerden number is bounded above and below.
 -/
 theorem vdW_bounds (k l : ℕ) (hk : k > 0) (hl : l > 0) :
     0 < vdW_mixed k l hk hl ∧
-      vdW_mixed k l hk hl ≤ vdW 2 (max k l) Nat.zero_lt_two (lt_sup_of_lt_left hk) := by
+      vdW_mixed k l hk hl ≤ vdW 2 (max k l) zero_lt_two (lt_sup_of_lt_left hk) := by
   have hW := vdW_mem_mixed_set k l hk hl (lt_sup_of_lt_left hk)
   constructor
   · change 1 ≤ vdW_mixed k l hk hl
