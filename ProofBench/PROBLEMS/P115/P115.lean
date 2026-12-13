@@ -266,12 +266,12 @@ lemma vdW_mem_mixed_set (k l : ℕ) (hk : k > 0) (hl : l > 0) (hm : max k l > 0)
 `0 < v(k, ℓ) ≤ W₂(max{k, ℓ})`
 The mixed van der Waerden number is bounded above and below.
 -/
-theorem vdW_bounds (k l : ℕ) (hk : k > 0) (hl : l > 0) :
-    0 < vdW_mixed k l hk hl ∧
-      vdW_mixed k l hk hl ≤ vdW 2 (max k l) zero_lt_two (lt_sup_of_lt_left hk) := by
-  have hW := vdW_mem_mixed_set k l hk hl (lt_sup_of_lt_left hk)
+theorem vdW_bounds (k ℓ : ℕ) (hk : 0 < k) (hℓ : 0 < ℓ) :
+    0 < vdW_mixed k ℓ hk hℓ ∧
+      vdW_mixed k ℓ hk hℓ ≤ vdW 2 (max k ℓ) zero_lt_two (lt_sup_of_lt_left hk) := by
+  have hW := vdW_mem_mixed_set k ℓ hk hℓ (lt_sup_of_lt_left hk)
   constructor
-  · change 1 ≤ vdW_mixed k l hk hl
+  · change 1 ≤ vdW_mixed k ℓ hk hℓ
     apply le_csInf
     · exact ⟨_, hW⟩
     · intro N hN
@@ -279,9 +279,40 @@ theorem vdW_bounds (k l : ℕ) (hk : k > 0) (hl : l > 0) :
   · exact Nat.sInf_le hW
 
 /-
+`v(k, ℓ) ≤ W₂(max{k, ℓ})`
+The mixed van der Waerden number is bounded above.
+-/
+theorem vdW_upper_bound (k l : ℕ) (hk : k > 0) (hl : l > 0) :
+    vdW_mixed k l hk hl ≤
+    vdW 2 (max k l) zero_lt_two (lt_sup_of_lt_left hk) := by
+  have hm : max k l > 0 := lt_sup_of_lt_left hk
+  let V := vdW 2 (max k l) zero_lt_two (lt_sup_of_lt_left hk)
+  have hV : ∀ c : coloring 2, has_mono_AP hm c V := by
+    obtain ⟨N, hN0, hN⟩ := van_der_Waerden_finite_dom_pos 2 zero_lt_two hm
+    have hne : {N : ℕ | N > 0 ∧ ∀ c : coloring 2, has_mono_AP hm c N}.Nonempty :=
+      ⟨N, hN0, hN⟩
+    exact (Nat.sInf_mem hne).2
+  apply Nat.sInf_le
+  simp only [gt_iff_lt, mem_ofPred_eq]
+  refine ⟨vdW_pos 2 (max k l) zero_lt_two (lt_sup_of_lt_left hk), fun c => ?_⟩
+  obtain ⟨t, a₀, d, hd, ⟨htr, hmono⟩, hlt⟩ := hV c
+  have shorten : ∀ (p : ℕ) (hp : p > 0), p ≤ max k l → has_mono_AP_of_color hp c V t := by
+    intro p hp hpk
+    refine ⟨a₀, d, hd, ⟨htr, ?_⟩, ?_⟩
+    · rintro x ⟨⟨j, hj⟩, rfl⟩
+      apply hmono
+      rw [Finset.mem_range] at hj
+      exact ⟨⟨j, Finset.mem_range.mpr (by omega)⟩, rfl⟩
+    · have : (p - 1) * d ≤ (max k l - 1) * d := Nat.mul_le_mul_right d (by omega)
+      omega
+  interval_cases t
+  · exact Or.inl (shorten k hk (le_max_left k l))
+  · exact Or.inr (shorten l hl (le_max_right k l))
+
+/-
 Concavity conjecture for mixed van der Waerden numbers:
 `v(k, ℓ) ≥ v(k + 1, ℓ - 1)` for each `k ≥ ℓ ≥ 2`.
 -/
-theorem P115 (k l : ℕ) (hn : k ≥ l) (hm : l ≥ 2) :
-    vdW_mixed k l (by omega) (by omega) ≥ vdW_mixed (k + 1) (l - 1) (by omega) (by omega) := by
+theorem P115 (k ℓ : ℕ) (hn : k ≥ ℓ) (hℓ : ℓ ≥ 2) :
+    vdW_mixed k ℓ (by omega) (by omega) ≥ vdW_mixed (k + 1) (ℓ - 1) (by omega) (by omega) := by
   sorry
