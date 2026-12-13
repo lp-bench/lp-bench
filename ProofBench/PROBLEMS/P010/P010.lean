@@ -1,5 +1,5 @@
 import Mathlib.Combinatorics.SimpleGraph.Basic
-import Mathlib.Data.Countable.Defs
+import Mathlib.Basic.Countable.Defs
 import ProofBench.Mathlib_Problems.Combinatorics.SimpleGraph.UnfriendlyPartition
 
 universe u

@@ -17,7 +17,7 @@ def EdgeColoring (α : Type*) := (lineGraph G).Coloring α
 /-- The walk `p` is rainbow under `c`: distinct edges of `p` get distinct colours. -/
 def IsRainbow {α : Type*} [DecidableEq α] (c : EdgeColoring G α)
     {u v : V} (p : G.Walk u v) : Prop :=
-    Set.InjOn c.toFun (fun e => e.1 ∈ p.edgeSet)
+    Set.InjOn c.toFun {e | e.1 ∈ p.edgeSet}
 
 /-- The coordinate in which the two vertices of a hypercube edge differ. On pairs that are not
 edges it takes the junk value `0`, which is harmless since only its values on edges are used. -/

@@ -1,8 +1,9 @@
 import Mathlib.Combinatorics.SimpleGraph.Matching
 import ProofBench.Mathlib_Problems.Combinatorics.SimpleGraph.SemiRandomProcess
+import ProofBench.Mathlib_Problems.Probability.UniformPMF
 import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.Probability.Distributions.Uniform
-import Mathlib.Data.Real.ENatENNReal
+import Mathlib.Basic.Real.ENatENNReal
 import Mathlib.Topology.Order.Monotone
 import Mathlib.Topology.Instances.ENNReal.Lemmas
 import Mathlib.Tactic
@@ -120,7 +121,7 @@ variable [Fintype V] [Nonempty V]
 /-- One round of the process from the history `history`: the square is uniform on the vertex
 set, the circle is drawn from the strategy, and the pair is appended to the history. -/
 def step (S : Strategy V) (history : History V) : PMF (History V) :=
-  (PMF.uniformOfFintype V).bind fun offered =>
+  (uniformPMFOfFintype V).bind fun offered =>
     (S history offered).bind fun response => PMF.pure (history ++ [(offered, response)])
 
 /-- One round appends exactly one pair to the history. -/
@@ -219,7 +220,7 @@ theorem successProbFrom_le_succ (S : Strategy V) (h₀ : History V) {P : SimpleG
     successProbFrom S h₀ P t ≤ successProbFrom S h₀ P (t + 1) := by
   unfold successProbFrom
   rw [playLawFrom_succ, PMF.toOuterMeasure_bind_apply, PMF.toOuterMeasure_apply]
-  refine ENNReal.tsum_le_tsum fun h => ?_
+  refine tsum_le_tsum fun h => ?_
   by_cases hh : h ∈ {h : History V | P (historyGraph h)}
   · rw [Set.indicator_of_mem hh]
     have hone : (step S h).toOuterMeasure {h : History V | P (historyGraph h)} = 1 := by
@@ -255,7 +256,7 @@ theorem hittingTime_le {S : Strategy V} {P : SimpleGraph V → Prop} {q : ℝ≥
 theorem le_hittingTime {S : Strategy V} {P : SimpleGraph V → Prop} {q : ℝ≥0∞} {m : ℕ}
     (h : ∀ t : ℕ, q ≤ successProb S P t → m ≤ t) : (m : ℕ∞) ≤ hittingTime S P q := by
   unfold hittingTime
-  exact le_iInf₂ fun t ht => ENat.coe_le_coe.mpr (h t ht)
+  exact le_iInf₂ fun t ht => ENat.natCast_le_natCast.mpr (h t ht)
 
 /-- `τ_P(S, q, n)` is non-decreasing in `q`. -/
 theorem hittingTime_mono (S : Strategy V) (P : SimpleGraph V → Prop) :

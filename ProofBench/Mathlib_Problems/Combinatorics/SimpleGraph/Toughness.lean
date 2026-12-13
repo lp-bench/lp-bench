@@ -1,5 +1,5 @@
 import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 
 namespace SimpleGraph
 

@@ -5,6 +5,7 @@ import Mathlib.Probability.ProbabilityMassFunction.Constructions
 import Mathlib.Probability.Distributions.Uniform
 import Mathlib.Topology.Instances.ENNReal.Lemmas
 import Mathlib.Tactic
+import ProofBench.Mathlib_Problems.Probability.UniformPMF
 
 open scoped BigOperators ENNReal
 open Filter Topology
@@ -120,20 +121,20 @@ open scoped Classical in
 /-- The random graph `G(n, d)`: the uniform law on the simple graphs with degree sequence `d`
 (and the junk value `⊥` when `d` is not realisable). -/
 def uniformDegreeGraph (n : Nat) (d : DegreeSequence n) : PMF (SimpleGraph (Fin n)) :=
-  if h : d.IsGraphical then PMF.uniformOfFinset (graphsWithDegrees n d) h else PMF.pure ⊥
+  if h : d.IsGraphical then uniformPMF (graphsWithDegrees n d) h else PMF.pure ⊥
 
 /-- For graphical `d`, `G(n, d)` is the uniform law on `graphsWithDegrees n d`. -/
 theorem uniformDegreeGraph_of_isGraphical {n : Nat} {d : DegreeSequence n}
     (h : d.IsGraphical) :
-    uniformDegreeGraph n d = PMF.uniformOfFinset (graphsWithDegrees n d) h := by
+    uniformDegreeGraph n d = uniformPMF (graphsWithDegrees n d) h := by
   unfold uniformDegreeGraph
-  exact dif_pos h
+  exact dite_eq_left h
 
 /-- For graphical `d`, the support of `G(n, d)` is `graphsWithDegrees n d`. -/
 theorem support_uniformDegreeGraph {n : Nat} {d : DegreeSequence n} (h : d.IsGraphical) :
     (uniformDegreeGraph n d).support = graphsWithDegrees n d := by
   rw [uniformDegreeGraph_of_isGraphical h]
-  exact PMF.support_uniformOfFinset h
+  exact support_uniformPMF _ h
 
 /-- A coupling of the laws `μ` and `ν`: a joint law with marginals `μ` and `ν`. -/
 structure Coupling {α β : Type*} (μ : PMF α) (ν : PMF β) where

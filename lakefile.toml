@@ -13,12 +13,12 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "Matroid"
 git = "https://github.com/utkuokur/Matroid.git"
-rev = "e878b313584d9bd907010e6d183f6922795e3a41"
+rev = "3de4daf479259375a5491dc7f08be35c9380bd58"
 
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.34.1"
+rev = "v4.36.0"
 
 [[lean_lib]]
 name = "ProofBench"

@@ -64,7 +64,7 @@ theorem edgeParameter_nonnegative {n : Nat} (d : DegreeSequence n)
     0 <= d.edgeParameter i j := by
   by_cases hij : i = j
   · simp [edgeParameter, hij]
-  · rw [edgeParameter, if_neg hij]
+  · rw [edgeParameter, ite_eq_right hij]
     positivity
 
 /-- If the degree sequence has positive total degree, every off-diagonal
@@ -72,7 +72,7 @@ parameter is strictly below one. -/
 theorem edgeParameter_lt_one {n : Nat} (d : DegreeSequence n)
     (htotal : 0 < d.total) {i j : Fin n} (hij : Not (i = j)) :
     d.edgeParameter i j < 1 := by
-  rw [edgeParameter, if_neg hij]
+  rw [edgeParameter, ite_eq_right hij]
   have htotalReal : (0 : Real) < d.total := by
     exact_mod_cast htotal
   apply (div_lt_one (by positivity)).2

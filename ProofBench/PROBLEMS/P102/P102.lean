@@ -7,6 +7,7 @@ import Mathlib.Tactic
 import Mathlib.Probability.Distributions.Poisson.Basic
 import Mathlib.Probability.Distributions.Uniform
 import Mathlib.Probability.ProbabilityMassFunction.Constructions
+import ProofBench.Mathlib_Problems.Probability.UniformPMF
 
 open Filter MeasureTheory
 open scoped BigOperators ENNReal Topology
@@ -88,7 +89,7 @@ def SolvableRightHandSideSpace
 theorem mem_solvableRightHandSideSpace_iff
     {F m n : Type*} [Field F] [Fintype n]
     (A : Matrix m n F) (y : m -> F) :
-    (SolvableRightHandSideSpace A).carrier y <->
+    y ∈ (SolvableRightHandSideSpace A).carrier <->
       LinearSystemSolvable A y := by
   rfl
 
@@ -342,7 +343,7 @@ graph `𝔾_n(d, k)` of Section 1.2.1, as a biadjacency matrix; the empty graph 
 the junk value when no such graph exists. -/
 def uniformBipartiteGraph {n : Nat} (D : DegreeProfile n) :
     PMF (Fin D.rowCount -> Fin n -> Bool) :=
-  if h : (bipartiteGraphsWithDegrees D).Nonempty then PMF.uniformOfFinset _ h
+  if h : (bipartiteGraphsWithDegrees D).Nonempty then uniformPMF _ h
   else PMF.pure fun _ _ => false
 
 /-- A Tanner graph: the biadjacency matrix of a bipartite graph with `m` check

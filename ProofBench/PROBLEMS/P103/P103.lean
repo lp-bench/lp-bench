@@ -112,7 +112,7 @@ theorem dimension_le_of_hasDimensionAtMost {α : Type*} {leP : α → α → Pro
 /-- If some realiser exists, there is one of size equal to the dimension. -/
 theorem hasDimensionAtMost_dimension {α : Type*} {leP : α → α → Prop}
     (h : ∃ k, HasDimensionAtMost leP k) : HasDimensionAtMost leP (dimension leP) :=
-  Nat.sInf_mem h
+  Nat.sInf_mem (s := {k | HasDimensionAtMost leP k}) h
 
 /-- A realiser with `k ≥ 1` orders padded to `k' ≥ k` orders is still a realiser. -/
 theorem HasDimensionAtMost.mono {α : Type*} {leP : α → α → Prop} {k k' : ℕ} (hk : 0 < k)

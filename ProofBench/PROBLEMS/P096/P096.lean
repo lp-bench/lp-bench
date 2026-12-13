@@ -143,7 +143,7 @@ theorem matchingCount_zero (E : EdgeSet) : matchingCount E 0 = 1 := by
   have hempty : IsMatching (∅ : EdgeSet) := by
     intro e he
     exact absurd he (Finset.notMem_empty e)
-  rw [matchingCount, Finset.powersetCard_zero, Finset.filter_singleton, if_pos hempty,
+  rw [matchingCount, Finset.powersetCard_zero, Finset.filter_singleton, ite_eq_left hempty,
     Finset.card_singleton]
 
 /-- The matching polynomial `phi_H(λ) = ∑_k (-1)^k m_H(k) λ^(n - r k)` of an
@@ -164,7 +164,7 @@ theorem matchingPoly_single_edge {r : ℕ} {e : Finset ℕ} (he : e.card = r) :
       intro a ha b hb hab
       rw [Finset.mem_singleton] at ha hb
       exact absurd (ha.trans hb.symm) hab
-    rw [matchingCount, hsub, Finset.filter_singleton, if_pos hm, Finset.card_singleton]
+    rw [matchingCount, hsub, Finset.filter_singleton, ite_eq_left hm, Finset.card_singleton]
   rw [matchingPoly, Finset.card_singleton, vertices_singleton, he]
   rw [Finset.sum_range_succ, Finset.sum_range_one, hcount]
   simp [sub_eq_add_neg]
@@ -204,7 +204,7 @@ theorem aExp_two_of_boundary_empty (m eH : ℕ) : aExp 2 m eH 0 = 1 := by
 /-- For `r = 2`, `a_H = 0` when the boundary is nonempty. -/
 theorem aExp_two_of_boundary_nonempty {m eH bH : ℕ} (h : bH ≠ 0) :
     aExp 2 m eH bH = 0 := by
-  rw [aExp_two, if_neg h]
+  rw [aExp_two, ite_eq_right h]
 
 /-- For `r = 2`, if `S` contains `T` and every other member of `S` has nonempty
 boundary in `T`, the product of Theorem 4.10 over `S` is the single factor `phi_T`. -/

@@ -1,7 +1,7 @@
 import Mathlib.Combinatorics.Hypergraph.Basic
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Finset.Pairwise
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 
 
 open scoped BigOperators Hypergraph

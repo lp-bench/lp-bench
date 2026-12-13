@@ -1,5 +1,5 @@
 import Mathlib.Combinatorics.SimpleGraph.StronglyRegular
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 
 open SimpleGraph Matrix
 

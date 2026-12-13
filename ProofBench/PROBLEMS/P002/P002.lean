@@ -1,6 +1,6 @@
 import Matroid.Representation.Basic
 import Matroid.Minor.Iso
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 import Mathlib.FieldTheory.Finite.GaloisField
 
 open Function Matroid

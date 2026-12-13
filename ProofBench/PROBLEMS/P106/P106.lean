@@ -1,8 +1,9 @@
 import ProofBench.Mathlib_Problems.Combinatorics.SimpleGraph.SemiRandomProcess
+import ProofBench.Mathlib_Problems.Probability.UniformPMF
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Combinatorics.SimpleGraph.Maps
 import Mathlib.Probability.Distributions.Uniform
-import Mathlib.Data.Real.ENatENNReal
+import Mathlib.Basic.Real.ENatENNReal
 import Mathlib.Topology.Order.Monotone
 import Mathlib.Topology.Instances.ENNReal.Lemmas
 
@@ -145,14 +146,14 @@ variable [Fintype V] [Nonempty V]
 /-- One round of the post-positional process from the history `history`: the square is
 uniform, the circle is drawn from the strategy given the square, and the pair is appended. -/
 def stepPost (S : PostRandomStrategy V) (history : History V) : PMF (History V) :=
-  (PMF.uniformOfFintype V).bind fun offered =>
+  (uniformPMFOfFintype V).bind fun offered =>
     (S history offered).bind fun response => PMF.pure (history ++ [(offered, response)])
 
 /-- One round of the pre-positional process: the circle is drawn first from the strategy, the
 square is uniform and independent of it, and the pair is appended. -/
 def stepPre (S : PreRandomStrategy V) (history : History V) : PMF (History V) :=
   (S history).bind fun response =>
-    (PMF.uniformOfFintype V).bind fun offered => PMF.pure (history ++ [(offered, response)])
+    (uniformPMFOfFintype V).bind fun offered => PMF.pure (history ++ [(offered, response)])
 
 /-- **Lemma 3.1 in law form, one round**: the post-positional process playing the copy of a
 pre-positional strategy has the law of the pre-positional process. -/
@@ -160,7 +161,7 @@ theorem stepPost_liftPreRandom (S : PreRandomStrategy V) :
     stepPost (liftPreRandom S) = stepPre S := by
   funext history
   unfold stepPost stepPre liftPreRandom
-  exact PMF.bind_comm (PMF.uniformOfFintype V) (S history)
+  exact PMF.bind_comm (uniformPMFOfFintype V) (S history)
     fun offered response => PMF.pure (history ++ [(offered, response)])
 
 /-- A post-positional round appends one pair. -/
@@ -257,7 +258,7 @@ theorem successProb_le_one (P : SimpleGraph V → Prop) (t : ℕ) : successProb 
 theorem successProb_zero_of_not {P : SimpleGraph V → Prop} (hP : ¬ P ⊥) :
     successProb step P 0 = 0 := by
   unfold successProb successProbFrom
-  rw [playLawFrom_zero, PMF.toOuterMeasure_pure_apply, if_neg]
+  rw [playLawFrom_zero, PMF.toOuterMeasure_pure_apply, ite_eq_right]
   exact hP
 
 /-- For an increasing property, one more round can only help. -/
@@ -266,7 +267,7 @@ theorem successProbFrom_le_succ (hstep : IsAppendStep step) (h₀ : History V)
     successProbFrom step h₀ P t ≤ successProbFrom step h₀ P (t + 1) := by
   unfold successProbFrom
   rw [playLawFrom_succ, PMF.toOuterMeasure_bind_apply, PMF.toOuterMeasure_apply]
-  refine ENNReal.tsum_le_tsum fun h => ?_
+  refine tsum_le_tsum fun h => ?_
   by_cases hh : h ∈ {h : History V | P (historyGraph h)}
   · rw [Set.indicator_of_mem hh]
     have hone : (step h).toOuterMeasure {h : History V | P (historyGraph h)} = 1 := by
@@ -297,7 +298,7 @@ theorem hittingTime_le {P : SimpleGraph V → Prop} {q : ℝ≥0∞} {t : ℕ}
 theorem le_hittingTime {P : SimpleGraph V → Prop} {q : ℝ≥0∞} {m : ℕ}
     (h : ∀ t : ℕ, q ≤ successProb step P t → m ≤ t) : (m : ℕ∞) ≤ hittingTime step P q := by
   unfold hittingTime
-  exact le_iInf₂ fun t ht => ENat.coe_le_coe.mpr (h t ht)
+  exact le_iInf₂ fun t ht => ENat.natCast_le_natCast.mpr (h t ht)
 
 /-- `τ_P(S, q, n)` is non-decreasing in `q`. -/
 theorem hittingTime_mono (P : SimpleGraph V → Prop) : Monotone (hittingTime step P) := by

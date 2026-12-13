@@ -65,9 +65,10 @@ lake build ProofBench.PROBLEMS.P112.P112    # check that a problem file builds
 
 The first build also compiles Peter Nelson's
 [Matroid](https://github.com/apnelson1/Matroid) library, which some statements
-use. Versions: Lean 4.34.1, Mathlib v4.34.1, and Matroid from the branch
-[`proofbench-v4.34.1`](https://github.com/utkuokur/Matroid/tree/proofbench-v4.34.1)
-of a fork, which adapts the library to that Mathlib release.
+use. Versions: Lean 4.36.0, Mathlib v4.36.0, and Matroid from the branch
+[`proofbench-v4.36.0`](https://github.com/utkuokur/Matroid/tree/proofbench-v4.36.0)
+of a fork, which adapts the library to that Mathlib release. The evaluation in the
+paper (commit `5950904`) used Lean and Mathlib v4.34.1.
 
 To attempt a problem, open its file, replace the `sorry` and build it again. Two
 files contain more than one `sorry` (P017, P070); every one of them must be

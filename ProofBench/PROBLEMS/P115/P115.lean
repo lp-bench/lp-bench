@@ -117,7 +117,7 @@ theorem van_der_Waerden_finite_dom {m : ℕ} (r : ℕ) (hm : m > 0) :
     n ≤ a₀ + (m - 1) * d := by
     intro n
     exact (h_contra n).choose_spec
-  let A : ℕ -> (Fin r) -> Set ℕ := fun k t n => C n k = t
+  let A : ℕ -> (Fin r) -> Set ℕ := fun k t => {n | C n k = t}
   have hA : ∀ k, ∃! t, A k t ∈ 𝒰 := by
     intro k
     apply existsUnique_of_exists_of_unique
@@ -151,7 +151,7 @@ theorem van_der_Waerden_finite_dom {m : ℕ} (r : ℕ) (hm : m > 0) :
   simp only [Set.mem_range, AP, Subtype.exists, Finset.mem_range, exists_prop, forall_exists_index,
     and_imp, forall_apply_eq_imp_iff₂] at h_mono
   let S : (Fin m) → Set ℕ :=
-    fun i n => C n (a₀ + i.val * d) = t
+    fun i => {n | C n (a₀ + i.val * d) = t}
   have hS : ∀i, S i ∈ 𝒰 := by
     intro i
     dsimp [S]

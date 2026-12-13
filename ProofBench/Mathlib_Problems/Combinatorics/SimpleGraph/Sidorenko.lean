@@ -1,6 +1,6 @@
 import Mathlib.Combinatorics.SimpleGraph.Bipartite
 import Mathlib.Combinatorics.SimpleGraph.Hasse
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Tactic.FinCases
 
