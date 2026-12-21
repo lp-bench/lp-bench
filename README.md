@@ -15,8 +15,8 @@ and Universität Hamburg.
 
 | Category    | Problems | What it means                                          |
 |-------------|---------:|--------------------------------------------------------|
-| Open        | 32       | open conjectures: prove the statement or its negation  |
-| Literature  | 65       | results with a published proof                         |
+| Open        | 31       | open conjectures: prove the statement or its negation  |
+| Literature  | 66       | results with a published proof                         |
 | Calibration | 21       | elementary or textbook results, to check an evaluation |
 
 By Mathematics Subject Classification, 84 problems are in graph theory (05C), 8
