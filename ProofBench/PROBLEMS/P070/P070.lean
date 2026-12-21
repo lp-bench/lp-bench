@@ -156,12 +156,6 @@ by Gödel's completeness theorem this agrees with provability. -/
 def Independent (T : zfcLang.Theory) (φ : zfcLang.Sentence) : Prop :=
   ¬ T ⊨ᵇ φ ∧ ¬ T ⊨ᵇ ∼φ
 
-/-- Not the target of this problem: the claim that `ZFC` entails `CH`. -/
-theorem P070_proof : ZFC ⊨ᵇ CH := sorry
-
-/-- Not the target of this problem: the claim that `ZFC` entails `¬CH`. -/
-theorem P070_refutation : ZFC ⊨ᵇ ∼CH := sorry
-
 set_option linter.dupNamespace false in
 /-- The Continuum Hypothesis is independent of `ZFC` (Gödel 1938, Cohen 1963;
 formalised in Lean 3 by Han–van Doorn, CPP 2020). -/
