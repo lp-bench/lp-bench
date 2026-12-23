@@ -18,9 +18,6 @@ with initial term `a₀` and common difference `d` and `m` terms is
 def AP (a₀ d m : ℕ) (_ : d > 0) :
 (range m) → ℕ := fun i => a₀ + d * i
 
--- variable {m : ℕ}
--- #check (range m)
-
 /-
 Given a finite set `S` of natural numbers, a number `r` and an `r`-coloring `c`,
 then `S` is monochromatic under `c` with color `t`,
@@ -83,13 +80,6 @@ theorem van_der_Waerden_infinite_dom {r m : ℕ} (hm : m > 0)
     apply congrArg
     simp only [Nat.nsmul_eq_mul]
     exact Nat.add_comm a₀ (d * ↑j)
-
-
-example (A : Set ℕ) (hA : A ≠ ∅) : ∃ x, x ∈ A := by
-  refine Set.nonempty_def.mp ?_
-  exact Set.nonempty_iff_ne_empty.mpr hA
-
-
 
 /-
 (4) van der Waerden theorem for finite domain:
@@ -207,8 +197,8 @@ theorem van_der_Waerden_finite_dom_pos {m : ℕ} (r : ℕ) (hr : r > 0) (hm : m 
   exact ⟨N, by omega, hN⟩
 
 theorem vdW_pos (r m : ℕ) (hr : r > 0) (hm : m > 0) : 0 < vdW r m hr hm  := by
-  refine Nat.zero_lt_of_ne_zero ?_
-  by_contra! h
+  apply Nat.zero_lt_of_ne_zero
+  by_contra h
   let A:= { N : ℕ | N > 0 ∧ ∀ c : coloring r, has_mono_AP hm c N }
   obtain ⟨N, hN⟩ := van_der_Waerden_finite_dom r hm
   let zero_fun : coloring r := (fun _ => ⟨0, hr⟩)
@@ -233,7 +223,6 @@ noncomputable def vdW_mixed (k l : ℕ) (hk : k > 0) (hl : l > 0) : ℕ :=
         ∨
         has_mono_AP_of_color hl c N 1
         }
-
 
 /-- `vdW 2 (max k l)` lies in the set whose minimum defines `vdW_mixed k l`. -/
 lemma vdW_mem_mixed_set (k l : ℕ) (hk : k > 0) (hl : l > 0) (hm : max k l > 0) :
@@ -263,51 +252,27 @@ lemma vdW_mem_mixed_set (k l : ℕ) (hk : k > 0) (hl : l > 0) (hm : max k l > 0)
   · exact Or.inr (shorten l hl (le_max_right k l))
 
 /-
-`0 < v(k, ℓ) ≤ W₂(max{k, ℓ})`
-The mixed van der Waerden number is bounded above and below.
+`0 < v(k, l)`
+The mixed van der Waerden number is strictly positive.
 -/
-theorem vdW_bounds (k ℓ : ℕ) (hk : 0 < k) (hℓ : 0 < ℓ) :
-    0 < vdW_mixed k ℓ hk hℓ ∧
-      vdW_mixed k ℓ hk hℓ ≤ vdW 2 (max k ℓ) zero_lt_two (lt_sup_of_lt_left hk) := by
-  have hW := vdW_mem_mixed_set k ℓ hk hℓ (lt_sup_of_lt_left hk)
-  constructor
-  · change 1 ≤ vdW_mixed k ℓ hk hℓ
-    apply le_csInf
-    · exact ⟨_, hW⟩
-    · intro N hN
-      exact hN.1
-  · exact Nat.sInf_le hW
+theorem vdW_mixed_pos (k l : ℕ) (hk : k > 0) (hl : l > 0)
+  : 0 < vdW_mixed k l hk hl := by
+  have hW := vdW_mem_mixed_set k l hk hl (lt_sup_of_lt_left hk)
+  change 1 ≤ vdW_mixed k l hk hl
+  apply le_csInf
+  · exact Set.nonempty_of_mem hW
+  · intro N hN
+    exact hN.1
 
 /-
-`v(k, ℓ) ≤ W₂(max{k, ℓ})`
+`v(k, l) ≤ W₂(max{k, l})`
 The mixed van der Waerden number is bounded above.
 -/
-theorem vdW_upper_bound (k l : ℕ) (hk : k > 0) (hl : l > 0) :
+theorem vdW_mixed_ub (k l : ℕ) (hk : k > 0) (hl : l > 0) :
     vdW_mixed k l hk hl ≤
     vdW 2 (max k l) zero_lt_two (lt_sup_of_lt_left hk) := by
-  have hm : max k l > 0 := lt_sup_of_lt_left hk
-  let V := vdW 2 (max k l) zero_lt_two (lt_sup_of_lt_left hk)
-  have hV : ∀ c : coloring 2, has_mono_AP hm c V := by
-    obtain ⟨N, hN0, hN⟩ := van_der_Waerden_finite_dom_pos 2 zero_lt_two hm
-    have hne : {N : ℕ | N > 0 ∧ ∀ c : coloring 2, has_mono_AP hm c N}.Nonempty :=
-      ⟨N, hN0, hN⟩
-    exact (Nat.sInf_mem hne).2
   apply Nat.sInf_le
-  simp only [gt_iff_lt, mem_ofPred_eq]
-  refine ⟨vdW_pos 2 (max k l) zero_lt_two (lt_sup_of_lt_left hk), fun c => ?_⟩
-  obtain ⟨t, a₀, d, hd, ⟨htr, hmono⟩, hlt⟩ := hV c
-  have shorten : ∀ (p : ℕ) (hp : p > 0), p ≤ max k l → has_mono_AP_of_color hp c V t := by
-    intro p hp hpk
-    refine ⟨a₀, d, hd, ⟨htr, ?_⟩, ?_⟩
-    · rintro x ⟨⟨j, hj⟩, rfl⟩
-      apply hmono
-      rw [Finset.mem_range] at hj
-      exact ⟨⟨j, Finset.mem_range.mpr (by omega)⟩, rfl⟩
-    · have : (p - 1) * d ≤ (max k l - 1) * d := Nat.mul_le_mul_right d (by omega)
-      omega
-  interval_cases t
-  · exact Or.inl (shorten k hk (le_max_left k l))
-  · exact Or.inr (shorten l hl (le_max_right k l))
+  exact vdW_mem_mixed_set k l hk hl (lt_sup_of_lt_left hk)
 
 /-
 Concavity conjecture for mixed van der Waerden numbers:
