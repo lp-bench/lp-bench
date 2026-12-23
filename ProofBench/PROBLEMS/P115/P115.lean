@@ -275,7 +275,7 @@ theorem vdW_mixed_ub (k l : ℕ) (hk : k > 0) (hl : l > 0) :
   exact vdW_mem_mixed_set k l hk hl (lt_sup_of_lt_left hk)
 
 /-
-Concavity conjecture for mixed van der Waerden numbers:
+Unimodality conjecture for mixed van der Waerden numbers:
 `v(k, ℓ) ≥ v(k + 1, ℓ - 1)` for each `k ≥ ℓ ≥ 2`.
 -/
 theorem P115 (k ℓ : ℕ) (hn : k ≥ ℓ) (hℓ : ℓ ≥ 2) :
